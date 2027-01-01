@@ -15,6 +15,7 @@ import {
   type VariableMode
 } from '@/types/editor';
 import { computeAutoLayout } from '@/engine/autoLayout';
+import type { ColorBlindnessMode } from '@/engine/accessibility';
 import {
   applyPatchWithBreakpoints,
   buildResponsiveBreakpointSet,
@@ -81,7 +82,11 @@ export interface EditorState {
   showLayoutGrids: boolean;
   showShortcutsModal: boolean;
   leftTab: 'pages' | 'layers' | 'assets';
-  rightTab: 'design' | 'prototype' | 'inspect';
+  rightTab: 'design' | 'prototype' | 'inspect' | 'accessibility';
+  colorBlindnessMode: ColorBlindnessMode;
+  textScalePreview: 1 | 1.25 | 1.5 | 2;
+  showFocusOrder: boolean;
+  customFocusOrder: string[];
   leftPanelOpen: boolean;
   leftPanelWidth: number;
   rightPanelOpen: boolean;
@@ -113,7 +118,11 @@ export interface EditorState {
   setAltPressed: (pressed: boolean) => void;
   setViewport: (zoom: number, panX: number, panY: number) => void;
   setLeftTab: (tab: 'pages' | 'layers' | 'assets') => void;
-  setRightTab: (tab: 'design' | 'prototype' | 'inspect') => void;
+  setRightTab: (tab: 'design' | 'prototype' | 'inspect' | 'accessibility') => void;
+  setColorBlindnessMode: (mode: ColorBlindnessMode) => void;
+  setTextScalePreview: (scale: 1 | 1.25 | 1.5 | 2) => void;
+  setShowFocusOrder: (show: boolean) => void;
+  setCustomFocusOrder: (ids: string[]) => void;
   setLeftPanelOpen: (open: boolean) => void;
   setLeftPanelWidth: (width: number) => void;
   setRightPanelOpen: (open: boolean) => void;
@@ -404,6 +413,10 @@ export const useEditorStore = create<EditorState>((set, get) => {
     showShortcutsModal: false,
     leftTab: 'layers',
     rightTab: 'design',
+    colorBlindnessMode: 'normal',
+    textScalePreview: 1,
+    showFocusOrder: false,
+    customFocusOrder: [],
     leftPanelOpen: true,
     leftPanelWidth: 240,
     rightPanelOpen: true,
@@ -612,6 +625,10 @@ export const useEditorStore = create<EditorState>((set, get) => {
       set({ zoom: Math.min(8, Math.max(0.1, zoom)), panX, panY }),
     setLeftTab: (leftTab) => set({ leftTab }),
     setRightTab: (rightTab) => set({ rightTab }),
+    setColorBlindnessMode: (colorBlindnessMode) => set({ colorBlindnessMode }),
+    setTextScalePreview: (textScalePreview) => set({ textScalePreview }),
+    setShowFocusOrder: (showFocusOrder) => set({ showFocusOrder }),
+    setCustomFocusOrder: (customFocusOrder) => set({ customFocusOrder }),
     setLeftPanelOpen: (leftPanelOpen) => set({ leftPanelOpen }),
     setLeftPanelWidth: (width) => set({ leftPanelWidth: Math.min(400, Math.max(200, Math.round(width))) }),
     setRightPanelOpen: (rightPanelOpen) => set({ rightPanelOpen }),

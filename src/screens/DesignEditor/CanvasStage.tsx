@@ -37,6 +37,11 @@ import {
 } from '@/engine/drawing';
 import { getDraftloomAPI } from '@/lib/api';
 import { resolveNodeFill, resolveNodeRadius, resolveNodeText } from '@/engine/svgExport';
+import {
+  COLOR_BLINDNESS_MODES,
+  computeFocusOrder,
+  countTextOverflowWarnings
+} from '@/engine/accessibility';
 import { generateHandoffSpec } from '@/engine/handoff';
 import { EditorContextMenu, type EditorMenuAction } from './EditorContextMenu';
 import { useToastStore } from '@/store/toastStore';
@@ -176,6 +181,10 @@ export function CanvasStage({
   const showLayoutGrids = useEditorStore((s) => s.showLayoutGrids);
   const rightTab = useEditorStore((s) => s.rightTab);
   const flowStartFrameId = useEditorStore((s) => s.flowStartFrameId);
+  const colorBlindnessMode = useEditorStore((s) => s.colorBlindnessMode);
+  const textScalePreview = useEditorStore((s) => s.textScalePreview);
+  const showFocusOrder = useEditorStore((s) => s.showFocusOrder);
+  const customFocusOrder = useEditorStore((s) => s.customFocusOrder);
 
   const setTool = useEditorStore((s) => s.setTool);
   const setSelectedIds = useEditorStore((s) => s.setSelectedIds);
@@ -921,7 +930,7 @@ export function CanvasStage({
           width={node.width}
           text={displayText}
           fontFamily={node.fontFamily}
-          fontSize={node.fontSize}
+          fontSize={node.fontSize * textScalePreview}
           fontStyle={String(node.fontWeight)}
           lineHeight={node.lineHeight}
           letterSpacing={node.letterSpacing}
@@ -1054,6 +1063,19 @@ export function CanvasStage({
     if (!f || f.pageId !== activePageId) return null;
     return getWorldBox(f, nodesById);
   }, [rightTab, flowStartFrameId, nodesById, activePageId]);
+
+  const focusOrderOverlay = useMemo(() => {
+    if (!showFocusOrder || !activePageId) return [];
+    return computeFocusOrder(nodesById, activePageId, customFocusOrder);
+  }, [showFocusOrder, activePageId, nodesById, customFocusOrder]);
+
+  const overflowWarningBoxes = useMemo(() => {
+    if (textScalePreview <= 1 || !activePageId) return [];
+    return countTextOverflowWarnings(nodesById, activePageId, textScalePreview)
+      .map((id) => nodesById[id])
+      .filter(Boolean)
+      .map((n) => getWorldBox(n, nodesById));
+  }, [textScalePreview, activePageId, nodesById]);
 
   // Inline textarea position
   const editingNode = editingTextId ? nodesById[editingTextId] : null;
@@ -1195,6 +1217,23 @@ export function CanvasStage({
       className="relative h-full w-full overflow-hidden"
       style={{ backgroundColor: 'var(--dl-bg-app)', cursor: cursorStyle }}
     >
+      {/* Offline SVG Color Blindness Simulation Filters */}
+      <svg width="0" height="0" className="pointer-events-none absolute" aria-hidden="true">
+        <defs>
+          {COLOR_BLINDNESS_MODES.filter((m) => m.id !== 'normal').map((m) => (
+            <filter key={m.id} id={`dl-cvd-${m.id}`}>
+              <feColorMatrix type="matrix" values={m.matrix} />
+            </filter>
+          ))}
+        </defs>
+      </svg>
+
+      <div
+        className="h-full w-full"
+        style={{
+          filter: colorBlindnessMode !== 'normal' ? `url(#dl-cvd-${colorBlindnessMode})` : undefined
+        }}
+      >
       <Stage
         ref={stageRef}
         width={stageSize.width}
@@ -1536,8 +1575,63 @@ export function CanvasStage({
               />
             </Group>
           )}
+
+          {/* Text Scaling Overflow Indicators */}
+          {overflowWarningBoxes.map((b, i) => (
+            <Rect
+              key={`ov-${i}`}
+              x={b.x}
+              y={b.y}
+              width={b.width}
+              height={b.height}
+              stroke="#F59E0B"
+              strokeWidth={1.5 / zoom}
+              dash={[5 / zoom, 3 / zoom]}
+              listening={false}
+            />
+          ))}
+
+          {/* Focus Order Reading Path & Numbered Badges */}
+          {showFocusOrder && focusOrderOverlay.length > 0 && (
+            <Group listening={false}>
+              {focusOrderOverlay.map((item, i) => {
+                const next = focusOrderOverlay[i + 1];
+                if (!next || next.frameId !== item.frameId) return null;
+                return (
+                  <Line
+                    key={`fl-${item.nodeId}`}
+                    points={[item.x + 2, item.y + 2, next.x + 2, next.y + 2]}
+                    stroke={canvasAccent}
+                    strokeWidth={1.5 / zoom}
+                    dash={[5 / zoom, 4 / zoom]}
+                    opacity={0.75}
+                  />
+                );
+              })}
+              {focusOrderOverlay.map((item) => {
+                const r = 11 / Math.max(0.35, zoom);
+                return (
+                  <Group key={`fb-${item.nodeId}`} x={item.x} y={item.y}>
+                    <Circle radius={r} fill={canvasAccent} stroke="#FFFFFF" strokeWidth={1.5 / Math.max(0.35, zoom)} />
+                    <Text
+                      x={-r}
+                      y={-r * 0.55}
+                      width={r * 2}
+                      align="center"
+                      text={String(item.order)}
+                      fontSize={r * 1.1}
+                      fontFamily="Inter, sans-serif"
+                      fontStyle="600"
+                      fill="#FFFFFF"
+                    />
+                  </Group>
+                );
+              })}
+            </Group>
+          )}
         </Layer>
       </Stage>
+      </div>
 
       {/* Blank canvas gentle keyboard hint */}
       {rootNodes.length === 0 && (

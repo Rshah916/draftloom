@@ -263,6 +263,31 @@ function createWindow(): BrowserWindow {
         await sleep(400);
         const editorSelShot = await win.webContents.capturePage();
         fs.writeFileSync(path.join(captureDir, 'editor-selected-dark.png'), editorSelShot.toPNG());
+        // Accessibility tab + Focus Order badges on canvas
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btns = Array.from(document.querySelectorAll('button'));
+            const a11y = btns.find(b => b.getAttribute('title') === 'Accessibility tools');
+            if (a11y) a11y.click();
+          })();
+        `);
+        await sleep(300);
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const sw = document.querySelector('button[title="Toggle numbered focus order badges on canvas"]');
+            if (sw) sw.click();
+          })();
+        `);
+        await sleep(400);
+        const a11yShot = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'editor-a11y-dark.png'), a11yShot.toPNG());
+        // Turn Focus Order off before capturing remaining screens
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const sw = document.querySelector('button[title="Toggle numbered focus order badges on canvas"]');
+            if (sw) sw.click();
+          })();
+        `);
         // Switch Left Panel to Assets tab to verify Pages / Layers / Assets
         await win.webContents.executeJavaScript(`
           (() => {

@@ -23,6 +23,7 @@ import {
   Unlink
 } from 'lucide-react';
 import { PrototypeTab } from './PrototypeTab';
+import { AccessibilityPanel } from './AccessibilityPanel';
 import { runAccessibilityAudit } from '@/engine/accessibility';
 import { useEditorStore } from '@/store/editorStore';
 import { useToastStore } from '@/store/toastStore';
@@ -124,53 +125,70 @@ export function RightInspector({
         title="Drag to resize inspector"
       />
 
-      {/* Tabs: Design / Proto / Inspect + Collapse */}
-      <div className="flex h-9 items-center gap-0.5 border-b border-[var(--dl-border)] px-1.5">
+      {/* Tabs: Design / Proto / Code / A11y + Collapse */}
+      <div className="flex h-9 items-center gap-0.5 border-b border-[var(--dl-border)] px-1">
         <button
           type="button"
           onClick={() => setRightTab('design')}
-          className={`dl-r dl-t-sm flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
+          className={`dl-r dl-t-xs flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
             rightTab === 'design'
               ? 'bg-[var(--dl-bg-surface)] text-[var(--dl-text)]'
               : 'text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
           }`}
+          title="Design properties"
         >
-          <Sliders className="h-3.5 w-3.5" strokeWidth={1.75} /> Design
+          <Sliders className="h-3 w-3" strokeWidth={1.5} /> Design
         </button>
         <button
           type="button"
           onClick={() => setRightTab('prototype')}
-          className={`dl-r dl-t-sm flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
+          className={`dl-r dl-t-xs flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
             rightTab === 'prototype'
               ? 'bg-[var(--dl-bg-surface)] text-[var(--dl-text)]'
               : 'text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
           }`}
+          title="Prototyping"
         >
-          <Play className="h-3.5 w-3.5" strokeWidth={1.75} /> Proto
+          <Play className="h-3 w-3" strokeWidth={1.5} /> Proto
         </button>
         <button
           type="button"
           onClick={() => setRightTab('inspect')}
-          className={`dl-r dl-t-sm flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
+          className={`dl-r dl-t-xs flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
             rightTab === 'inspect'
               ? 'bg-[var(--dl-bg-surface)] text-[var(--dl-text)]'
               : 'text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
           }`}
+          title="Inspect CSS & Tokens"
         >
-          <Code2 className="h-3.5 w-3.5" strokeWidth={1.75} /> Inspect
+          <Code2 className="h-3 w-3" strokeWidth={1.5} /> Code
+        </button>
+        <button
+          type="button"
+          onClick={() => setRightTab('accessibility')}
+          className={`dl-r dl-t-xs flex h-7 flex-1 items-center justify-center gap-1 font-medium ${
+            rightTab === 'accessibility'
+              ? 'bg-[var(--dl-accent-soft)] text-[var(--dl-accent)]'
+              : 'text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
+          }`}
+          title="Accessibility tools"
+        >
+          <ShieldCheck className="h-3 w-3" strokeWidth={1.5} /> A11y
         </button>
         <button
           type="button"
           onClick={() => setRightPanelOpen(false)}
-          className="dl-r ml-0.5 flex h-7 w-6 shrink-0 items-center justify-center text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
+          className="dl-r flex h-7 w-6 shrink-0 items-center justify-center text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
           title="Collapse inspector"
         >
-          <PanelRightClose className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <PanelRightClose className="h-3.5 w-3.5" strokeWidth={1.5} />
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {rightTab === 'prototype' ? (
+        {rightTab === 'accessibility' ? (
+          <AccessibilityPanel />
+        ) : rightTab === 'prototype' ? (
           <div className="p-3">
             <PrototypeTab />
           </div>

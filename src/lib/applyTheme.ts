@@ -1,4 +1,4 @@
-import { FONT_SCALE_PX, THEME_PALETTES, type ThemeConfig, type ThemePalette } from '@/types/theme';
+import { FONT_SCALE_PX, THEME_PALETTES, TOOLBAR_ACCENTS, type ThemeConfig, type ThemePalette } from '@/types/theme';
 import { adjustHexBrightness, getReadableOnAccent, hexToRgba } from './colorContrast';
 
 export function resolveThemePalette(config: ThemeConfig, systemPrefersDark: boolean): ThemePalette {
@@ -27,12 +27,14 @@ export function applyThemeToDocument(config: ThemeConfig, systemPrefersDark: boo
 
   const scale = FONT_SCALE_PX[config.fontSizeScale];
   const r = config.cornerRadius;
+  const tbAccent = TOOLBAR_ACCENTS[config.toolbarAccent ?? 'pink'] ?? TOOLBAR_ACCENTS.pink;
 
   const vars: Record<string, string> = {
     '--dl-bg-app': t.bgApp,
     '--dl-bg-surface': t.bgSurface,
     '--dl-bg-sidebar': t.bgSidebar,
     '--dl-bg-topbar': t.bgTopbar,
+    '--dl-bg-tabstrip': t.bgTabstrip,
     '--dl-bg-hover': t.bgHover,
     '--dl-bg-active': hexToRgba(accent, palette.isDark ? 0.18 : 0.12),
     '--dl-bg-elevated': t.bgElevated,
@@ -62,6 +64,10 @@ export function applyThemeToDocument(config: ThemeConfig, systemPrefersDark: boo
       ? '0 4px 16px rgba(0, 0, 0, 0.36)'
       : '0 4px 16px rgba(0, 0, 0, 0.10)',
     '--dl-glass-blur': 'blur(20px) saturate(180%)',
+    '--dl-toolbar-accent-grad': tbAccent.gradient,
+    '--dl-toolbar-accent-glow': tbAccent.glow,
+    '--dl-toolbar-accent-icon': tbAccent.iconColor,
+    '--dl-toolbar-accent-tint': tbAccent.hoverTint,
     // Consistent radius system: 6px controls, 10px menus, 16px floating toolbar
     '--dl-radius-sm': `${Math.max(4, r)}px`,
     '--dl-radius': `${Math.max(4, r)}px`,

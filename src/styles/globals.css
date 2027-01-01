@@ -9,6 +9,7 @@
   --dl-bg-surface: #ffffff;
   --dl-bg-sidebar: #ffffff;
   --dl-bg-topbar: #ffffff;
+  --dl-bg-tabstrip: #eaeaef;
   --dl-bg-hover: rgba(0, 0, 0, 0.045);
   --dl-bg-active: rgba(0, 102, 204, 0.12);
   --dl-bg-elevated: #ffffff;
@@ -34,6 +35,11 @@
   --dl-glass-border: rgba(0, 0, 0, 0.08);
   --dl-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   --dl-glass-blur: blur(20px) saturate(180%);
+
+  --dl-toolbar-accent-grad: radial-gradient(circle at 50% 34%, #ff96ea 0%, #ff3bae 56%, #df0078 100%);
+  --dl-toolbar-accent-glow: 0 0 18px rgba(255, 59, 174, 0.56), 0 4px 14px rgba(223, 0, 120, 0.36);
+  --dl-toolbar-accent-icon: #1b0612;
+  --dl-toolbar-accent-tint: #ff70cb;
 
   --dl-radius-sm: 6px;
   --dl-radius: 6px;
@@ -165,6 +171,13 @@ select {
   -webkit-app-region: no-drag;
 }
 
+.dl-no-scrollbar {
+  scrollbar-width: none;
+}
+.dl-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .dl-menu-shadow {
   box-shadow: var(--dl-shadow-menu);
 }
@@ -175,4 +188,20 @@ select {
   -webkit-backdrop-filter: var(--dl-glass-blur);
   border: 1px solid var(--dl-glass-border);
   box-shadow: var(--dl-glass-shadow);
+}
+
+@keyframes dlToolbarMenuGrow {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dl-toolbar-menu-enter {
+  transform-origin: 28px 100%;
+  animation: dlToolbarMenuGrow 160ms var(--dl-ease) both;
 }

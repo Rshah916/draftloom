@@ -77,7 +77,7 @@ function createWindow(): BrowserWindow {
     autoHideMenuBar: true,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     titleBarOverlay: isWin
-      ? { color: '#1C1C1E', symbolColor: '#98989D', height: 40 }
+      ? { color: '#101012', symbolColor: '#98989D', height: 48 }
       : undefined,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
@@ -134,19 +134,155 @@ function createWindow(): BrowserWindow {
           })();
         `);
         await sleep(400);
-        // Dark Home
+
+        if (process.env.DRAFTLOOM_CAPTURE_MODE === 'toptabs') {
+          const scaleTag = process.env.DRAFTLOOM_SCALE_TAG ?? '100';
+          const tabCount = Number(process.env.DRAFTLOOM_TAB_COUNT ?? '1');
+          const themeTag = process.env.DRAFTLOOM_THEME_TAG ?? 'dark';
+
+          if (themeTag === 'light') {
+            await win.webContents.executeJavaScript(`
+              (() => {
+                const btn = document.querySelector('button[aria-label="Toggle light or dark theme"]');
+                if (btn) btn.click();
+              })();
+            `);
+            await sleep(400);
+          }
+
+          // Open 1 real design file first ("Core Flows")
+          await win.webContents.executeJavaScript(`
+            (() => {
+              const cards = Array.from(document.querySelectorAll('div'));
+              const card = cards.find(d => d.textContent?.includes('Core Flows') && d.getAttribute('draggable') === 'true');
+              if (card) card.click();
+            })();
+          `);
+          await sleep(1400);
+
+          if (tabCount >= 8) {
+            // Add 7 more design files via IPC so we genuinely test 8 real open tabs scrolling + truncating
+            await win.webContents.executeJavaScript(`
+              (async () => {
+                const api = window.draftloom;
+                const boot = await api.bootstrap();
+                const wsId = boot.activeWorkspace.id;
+                const titles = [
+                  'Mobile Checkout Flow Very Long Title',
+                  'Design System Tokens & Grid',
+                  'Onboarding Welcome Screens',
+                  'Account Settings & Security',
+                  'Search Results & Filters',
+                  'Analytics Dashboard Cards',
+                  'Component Specs & States'
+                ];
+                for (const t of titles) {
+                  const f = await api.createFile({ workspaceId: wsId, folderId: null, type: 'design', title: t });
+                  await api.openTab(wsId, f.id);
+                }
+                window.location.reload();
+              })();
+            `);
+            await sleep(2400);
+          }
+
+          fs.writeFileSync(
+            path.join(captureDir, `top-tabs-${scaleTag}-${tabCount}tabs-${themeTag}.png`),
+            (await win.webContents.capturePage()).toPNG()
+          );
+          return;
+        }
+
+        if (process.env.DRAFTLOOM_CAPTURE_MODE === 'toolbar') {
+          // Open Design Editor on a real design file
+          await win.webContents.executeJavaScript(`
+            (() => {
+              const cards = Array.from(document.querySelectorAll('div'));
+              const card = cards.find(d => d.textContent?.includes('Core Flows') && d.getAttribute('draggable') === 'true');
+              if (card) card.click();
+            })();
+          `);
+          await sleep(1500);
+          // 1. Dark canvas — toolbar closed
+          fs.writeFileSync(path.join(captureDir, 'toolbar-closed-dark.png'), (await win.webContents.capturePage()).toPNG());
+          // 2. Dark canvas — "+" menu open via Insert button (press ArrowDown to show pill hover)
+          await win.webContents.executeJavaScript(`
+            (() => {
+              const b = document.querySelector('button[aria-label="Insert (I)"]');
+              if (b) b.click();
+              window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+            })();
+          `);
+          await sleep(320);
+          // Dispatch ArrowDown once after menu state mounts so Component row shows pill hover
+          await win.webContents.executeJavaScript(`
+            (() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); })();
+          `);
+          await sleep(220);
+          fs.writeFileSync(path.join(captureDir, 'toolbar-open-dark.png'), (await win.webContents.capturePage()).toPNG());
+          // Close menu via Escape
+          await win.webContents.executeJavaScript(`
+            (() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); })();
+          `);
+          await sleep(200);
+          // Switch to Light Theme
+          await win.webContents.executeJavaScript(`
+            (() => {
+              const btn = document.querySelector('button[aria-label="Toggle light or dark theme"]');
+              if (btn) btn.click();
+            })();
+          `);
+          await sleep(500);
+          // 3. Light canvas — toolbar closed
+          fs.writeFileSync(path.join(captureDir, 'toolbar-closed-light.png'), (await win.webContents.capturePage()).toPNG());
+          // 4. Light canvas — "+" menu open via 'I' keyboard shortcut
+          await win.webContents.executeJavaScript(`
+            (() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'i' })); })();
+          `);
+          await sleep(320);
+          await win.webContents.executeJavaScript(`
+            (() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })); })();
+          `);
+          await sleep(220);
+          fs.writeFileSync(path.join(captureDir, 'toolbar-open-light.png'), (await win.webContents.capturePage()).toPNG());
+          return;
+        }
+
+        // Dark Home — open sidebar
         const darkHome = await win.webContents.capturePage();
         fs.writeFileSync(path.join(captureDir, 'home-dark.png'), darkHome.toPNG());
-        // Light Home
+        fs.writeFileSync(path.join(captureDir, 'home-sidebar-open-dark.png'), darkHome.toPNG());
+        // Dark Home — collapsed sidebar
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const b = document.querySelector('button[aria-label="Collapse sidebar"]');
+            if (b) b.click();
+          })();
+        `);
+        await sleep(350);
+        const darkHomeCollapsed = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'home-sidebar-collapsed-dark.png'), darkHomeCollapsed.toPNG());
+        // Light Home — collapsed sidebar
         await win.webContents.executeJavaScript(`
           (() => {
             const btn = document.querySelector('button[aria-label="Toggle light or dark theme"]');
             if (btn) btn.click();
           })();
         `);
-        await sleep(500);
+        await sleep(450);
+        const lightHomeCollapsed = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'home-sidebar-collapsed-light.png'), lightHomeCollapsed.toPNG());
+        // Light Home — open sidebar
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const b = document.querySelector('button[aria-label="Expand sidebar"]');
+            if (b) b.click();
+          })();
+        `);
+        await sleep(350);
         const lightHome = await win.webContents.capturePage();
         fs.writeFileSync(path.join(captureDir, 'home-light.png'), lightHome.toPNG());
+        fs.writeFileSync(path.join(captureDir, 'home-sidebar-open-light.png'), lightHome.toPNG());
         // Light Settings (Appearance)
         await win.webContents.executeJavaScript(`
           (() => {

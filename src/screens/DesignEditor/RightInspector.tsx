@@ -126,7 +126,7 @@ export function RightInspector({
       />
 
       {/* Tabs: Design / Proto / Code / A11y + Collapse */}
-      <div className="flex h-9 items-center gap-0.5 border-b border-[var(--dl-border)] px-1">
+      <div className="flex h-[36px] shrink-0 items-center gap-0.5 border-b border-[var(--dl-border)] px-1">
         <button
           type="button"
           onClick={() => setRightTab('design')}

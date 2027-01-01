@@ -13,9 +13,13 @@ export type ThemePresetId = z.infer<typeof ThemePresetIdSchema>;
 export const DensitySchema = z.enum(['compact', 'comfortable']);
 export type Density = z.infer<typeof DensitySchema>;
 
+export const ToolbarAccentIdSchema = z.enum(['pink', 'blue', 'emerald']);
+export type ToolbarAccentId = z.infer<typeof ToolbarAccentIdSchema>;
+
 export const ThemeConfigSchema = z.object({
   preset: ThemePresetIdSchema.default('dark'),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#3B82F6'),
+  toolbarAccent: ToolbarAccentIdSchema.default('pink'),
   density: DensitySchema.default('comfortable'),
   cornerRadius: z.number().int().min(0).max(16).default(8),
   fontSizeScale: z.enum(['compact', 'default', 'large']).default('default')
@@ -33,9 +37,50 @@ export type ThemeExportFile = z.infer<typeof ThemeExportFileSchema>;
 export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   preset: 'dark',
   accentColor: '#5B93FF',
+  toolbarAccent: 'pink',
   density: 'comfortable',
   cornerRadius: 6,
   fontSizeScale: 'default'
+};
+
+export interface ToolbarAccentSpec {
+  id: ToolbarAccentId;
+  label: string;
+  gradient: string;
+  glow: string;
+  iconColor: string;
+  hoverTint: string;
+  swatch: string;
+}
+
+export const TOOLBAR_ACCENTS: Record<ToolbarAccentId, ToolbarAccentSpec> = {
+  pink: {
+    id: 'pink',
+    label: 'Pink',
+    gradient: 'radial-gradient(circle at 50% 34%, #FF96EA 0%, #FF3BAE 56%, #DF0078 100%)',
+    glow: '0 0 18px rgba(255, 59, 174, 0.56), 0 4px 14px rgba(223, 0, 120, 0.36)',
+    iconColor: '#1B0612',
+    hoverTint: '#FF70CB',
+    swatch: '#FF3BAE'
+  },
+  blue: {
+    id: 'blue',
+    label: 'Blue',
+    gradient: 'radial-gradient(circle at 50% 34%, #60A5FA 0%, #2563EB 58%, #1D4ED8 100%)',
+    glow: '0 0 18px rgba(59, 130, 246, 0.56), 0 4px 14px rgba(29, 78, 216, 0.38)',
+    iconColor: '#FFFFFF',
+    hoverTint: '#60A5FA',
+    swatch: '#2563EB'
+  },
+  emerald: {
+    id: 'emerald',
+    label: 'Emerald',
+    gradient: 'radial-gradient(circle at 50% 34%, #6EE7B7 0%, #10B981 56%, #047857 100%)',
+    glow: '0 0 18px rgba(16, 185, 129, 0.52), 0 4px 14px rgba(4, 120, 87, 0.36)',
+    iconColor: '#031A12',
+    hoverTint: '#34D399',
+    swatch: '#10B981'
+  }
 };
 
 export interface ThemePalette {
@@ -49,6 +94,7 @@ export interface ThemePalette {
     bgSurface: string;
     bgSidebar: string;
     bgTopbar: string;
+    bgTabstrip: string;
     bgHover: string;
     bgElevated: string;
     bgInput: string;
@@ -83,6 +129,7 @@ export const THEME_PALETTES: Record<Exclude<ThemePresetId, 'system'>, ThemePalet
       bgSurface: '#FFFFFF',
       bgSidebar: '#FFFFFF',
       bgTopbar: '#FFFFFF',
+      bgTabstrip: '#EAEAEF',
       bgHover: 'rgba(0, 0, 0, 0.045)',
       bgElevated: '#FFFFFF',
       bgInput: '#F5F5F7',
@@ -111,6 +158,7 @@ export const THEME_PALETTES: Record<Exclude<ThemePresetId, 'system'>, ThemePalet
       bgSurface: '#1C1C1E',
       bgSidebar: '#1C1C1E',
       bgTopbar: '#1C1C1E',
+      bgTabstrip: '#101012',
       bgHover: 'rgba(255, 255, 255, 0.07)',
       bgElevated: '#2C2C2E',
       bgInput: '#2C2C2E',
@@ -139,6 +187,7 @@ export const THEME_PALETTES: Record<Exclude<ThemePresetId, 'system'>, ThemePalet
       bgSurface: '#0F1629',
       bgSidebar: '#0B1120',
       bgTopbar: '#060913',
+      bgTabstrip: '#060913',
       bgHover: 'rgba(148, 163, 184, 0.09)',
       bgElevated: '#151E35',
       bgInput: '#162038',
@@ -167,6 +216,7 @@ export const THEME_PALETTES: Record<Exclude<ThemePresetId, 'system'>, ThemePalet
       bgSurface: '#FDFAF5',
       bgSidebar: '#F2EADE',
       bgTopbar: '#EAE0D2',
+      bgTabstrip: '#E4D8C6',
       bgHover: 'rgba(67, 46, 26, 0.06)',
       bgElevated: '#FFFDF9',
       bgInput: '#ECE3D5',
@@ -195,6 +245,7 @@ export const THEME_PALETTES: Record<Exclude<ThemePresetId, 'system'>, ThemePalet
       bgSurface: '#0A0A0A',
       bgSidebar: '#000000',
       bgTopbar: '#000000',
+      bgTabstrip: '#000000',
       bgHover: 'rgba(255, 255, 255, 0.14)',
       bgElevated: '#121212',
       bgInput: '#141414',

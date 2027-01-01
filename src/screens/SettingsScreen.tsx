@@ -24,8 +24,10 @@ import {
   ACCENT_SWATCHES,
   DEFAULT_THEME_CONFIG,
   THEME_PALETTES,
+  TOOLBAR_ACCENTS,
   type ThemeConfig,
-  type ThemePresetId
+  type ThemePresetId,
+  type ToolbarAccentId
 } from '@/types/theme';
 import { getContrastRatio, getReadableOnAccent } from '@/lib/colorContrast';
 import { getDraftloomAPI } from '@/lib/api';
@@ -304,6 +306,40 @@ export function SettingsScreen() {
                   {theme.accentColor.toUpperCase()}
                 </span>
               </label>
+            </div>
+          </div>
+
+          {/* Editor Toolbar + Accent (Pink / Blue / Emerald) */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--dl-border)] pt-6">
+            <div>
+              <div className="dl-t-sm font-medium text-[var(--dl-text)]">Toolbar insert accent</div>
+              <div className="dl-t-xs text-[var(--dl-text-muted)]">
+                Color glow for the floating bottom toolbar&apos;s <span className="font-mono">+</span> button in design files.
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {(Object.keys(TOOLBAR_ACCENTS) as ToolbarAccentId[]).map((id) => {
+                const spec = TOOLBAR_ACCENTS[id];
+                const active = (theme.toolbarAccent ?? 'pink') === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => updateThemeConfig({ toolbarAccent: id })}
+                    className={`dl-r dl-t-xs flex h-9 items-center gap-2 px-3 font-medium transition-colors ${
+                      active
+                        ? 'bg-[var(--dl-bg-input)] text-[var(--dl-text)] ring-2 ring-[var(--dl-accent)]'
+                        : 'bg-[var(--dl-bg-input)] text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full"
+                      style={{ background: spec.gradient, boxShadow: active ? spec.glow : 'none' }}
+                    />
+                    <span>{spec.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

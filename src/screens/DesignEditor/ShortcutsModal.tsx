@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEditorStore } from '@/store/editorStore';
 
 const SHORTCUTS = [
+  ['I', 'Open / close Insert (+) menu'],
   ['V / H', 'Select / Hand pan tool'],
   ['Space + Drag', 'Temporary pan'],
   ['F / S', 'Frame / Section tool'],

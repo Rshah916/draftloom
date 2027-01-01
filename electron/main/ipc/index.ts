@@ -243,9 +243,9 @@ export function registerIpcHandlers(
       const preset = updated.themeConfig.preset === 'system' ? (updated.appTheme === 'light' ? 'light' : 'dark') : updated.themeConfig.preset;
       const palette = THEME_PALETTES[preset];
       win.setTitleBarOverlay({
-        color: palette.tokens.bgTopbar,
+        color: palette.tokens.bgTabstrip,
         symbolColor: palette.tokens.textMuted,
-        height: 40
+        height: 48
       });
     }
     return updated;

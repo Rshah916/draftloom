@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type Konva from 'konva';
-import { Loader2, PanelLeft, PanelRight, RotateCcw, Trash2, X } from 'lucide-react';
+import { Download, Code2, Globe, Loader2, PanelLeft, PanelRight, RotateCcw, Trash2, X } from 'lucide-react';
 import { CanvasStage } from './CanvasStage';
 import { LeftRail } from './LeftRail';
 import { RightInspector } from './RightInspector';
-import { TopEditorBar } from './TopEditorBar';
 import { FloatingZoomBar } from './FloatingZoomBar';
 import { ShortcutsModal } from './ShortcutsModal';
 import { PrototypePlayer } from '../PrototypePlayer/PrototypePlayer';
 import { useEditorStore } from '@/store/editorStore';
+import { useEditorBarStore } from '@/store/editorBarStore';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 import { useUiStore } from '@/store/uiStore';
 import { useToastStore } from '@/store/toastStore';
@@ -31,12 +31,12 @@ export function DesignEditorScreen({
 
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
   const files = useWorkspaceStore((s) => s.files);
-  const updateFile = useWorkspaceStore((s) => s.updateFile);
   const refreshWorkspaceData = useWorkspaceStore((s) => s.refreshWorkspaceData);
   const file = files.find((f) => f.id === fileId);
 
   const settings = useUiStore((s) => s.settings);
   const toast = useToastStore((s) => s.push);
+  const setBarActions = useEditorBarStore((s) => s.setActions);
 
   const loading = useEditorStore((s) => s.loading);
   const leftPanelOpen = useEditorStore((s) => s.leftPanelOpen);
@@ -50,6 +50,7 @@ export function DesignEditorScreen({
   const saveNow = useEditorStore((s) => s.saveNow);
 
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [snapshots, setSnapshots] = useState<
     Array<{ id: string; label: string; note: string; snapshotKind: string; byteSize: number; createdAt: string }>
   >([]);
@@ -69,7 +70,7 @@ export function DesignEditorScreen({
     const padLeft = 64;
     const padRight = 64;
     const padTop = 76;    // Clears 32px top-left/right glass panel buttons + breakpoint header labels
-    const padBottom = 88; // Clears 48px floating glass toolbar (16px from bottom)
+    const padBottom = 96; // Clears 56px floating dark toolbar (16px from bottom)
     const availW = Math.max(120, vw - padLeft - padRight);
     const availH = Math.max(120, vh - padTop - padBottom);
     const z = Math.min(2, Math.max(0.15, Math.min(availW / bounds.width, availH / bounds.height)));
@@ -83,15 +84,6 @@ export function DesignEditorScreen({
   const openHistory = async () => {
     setHistoryOpen(true);
     setSnapshots(await getDraftloomAPI().listSnapshots(fileId));
-  };
-
-  const handleRenameFile = async (newTitle: string) => {
-    try {
-      await updateFile({ id: fileId, title: newTitle });
-      toast({ tone: 'success', message: `Renamed to "${newTitle}"` });
-    } catch (err) {
-      toast({ tone: 'error', message: err instanceof Error ? err.message : 'Rename failed' });
-    }
   };
 
   const handleExportReact = async () => {
@@ -401,6 +393,45 @@ export function DesignEditorScreen({
     }
   };
 
+  // Keep single 48px TopTabBar wired to this editor's actions without re-registering every render
+  const actionRefs = useRef({
+    handleImportMedia,
+    handleFitView,
+    handleExport,
+    handleExportReact,
+    handleExportStaticSite,
+    openHistory,
+    saveNow
+  });
+  actionRefs.current = {
+    handleImportMedia,
+    handleFitView,
+    handleExport,
+    handleExportReact,
+    handleExportStaticSite,
+    openHistory,
+    saveNow
+  };
+
+  useEffect(() => {
+    setBarActions({
+      fileId,
+      onImportMedia: () => actionRefs.current.handleImportMedia(),
+      onFitView: () => actionRefs.current.handleFitView(),
+      onExport: (nodeId, scale, fmt) => actionRefs.current.handleExport(nodeId, scale, fmt),
+      onExportReact: () => actionRefs.current.handleExportReact(),
+      onExportStaticSite: () => actionRefs.current.handleExportStaticSite(),
+      onOpenHistory: () => actionRefs.current.openHistory(),
+      onSaveNow: () =>
+        actionRefs.current.saveNow().then(() => {
+          refreshWorkspaceData();
+          toast({ tone: 'success', message: 'Saved' });
+        }),
+      onOpenShare: () => setShareOpen(true)
+    });
+    return () => setBarActions(null);
+  }, [fileId, setBarActions, refreshWorkspaceData, toast]);
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center bg-[var(--dl-bg-app)] text-[var(--dl-text-muted)]">
@@ -412,25 +443,7 @@ export function DesignEditorScreen({
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[var(--dl-bg-app)]">
-      {/* Framer-style Top Toolbar */}
-      <TopEditorBar
-        fileTitle={file?.title ?? 'Untitled'}
-        onRenameFile={handleRenameFile}
-        onImportMedia={handleImportMedia}
-        onFitView={handleFitView}
-        onExport={handleExport}
-        onExportReact={handleExportReact}
-        onExportStaticSite={handleExportStaticSite}
-        onOpenHistory={openHistory}
-        onSaveNow={() =>
-          saveNow().then(() => {
-            refreshWorkspaceData();
-            toast({ tone: 'success', message: 'Saved' });
-          })
-        }
-      />
-
-      {/* 3-pane Resizable & Collapsible Studio */}
+      {/* 3-pane Resizable & Collapsible Studio (single 48px header lives in TopTabBar) */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {leftPanelOpen && (
           <LeftRail
@@ -482,6 +495,55 @@ export function DesignEditorScreen({
 
       <ShortcutsModal />
       {isPresenting && <PrototypePlayer />}
+
+      {shareOpen && (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 p-4"
+          onMouseDown={(e) => e.target === e.currentTarget && setShareOpen(false)}
+        >
+          <div className="dl-menu-shadow dl-r-lg w-full max-w-md space-y-4 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-5 text-[var(--dl-text)]">
+            <div className="flex items-center justify-between">
+              <h2 className="dl-t-base font-semibold">Share & Export</h2>
+              <button type="button" onClick={() => setShareOpen(false)} className="text-[var(--dl-text-muted)]">
+                <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="dl-r dl-t-xs bg-[var(--dl-bg-surface)] p-3 leading-relaxed text-[var(--dl-text-secondary)]">
+              <strong className="text-[var(--dl-text)]">Cloud share links need internet</strong> (optional Supabase free tier — not connected yet). Everything works 100% locally with zero limits:
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => { setShareOpen(false); handleExport(null, 2, 'png'); }}
+                className="dl-r dl-t-xs flex items-center justify-center gap-1.5 bg-[var(--dl-bg-input)] py-2.5 font-medium hover:bg-[var(--dl-bg-hover)]"
+              >
+                <Download className="h-[18px] w-[18px]" strokeWidth={1.5} /> PNG (2x)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShareOpen(false); handleExport(null, 1, 'pdf'); }}
+                className="dl-r dl-t-xs flex items-center justify-center gap-1.5 bg-[var(--dl-bg-input)] py-2.5 font-medium hover:bg-[var(--dl-bg-hover)]"
+              >
+                <Download className="h-[18px] w-[18px]" strokeWidth={1.5} /> PDF Deck
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShareOpen(false); handleExportReact(); }}
+                className="dl-r dl-t-xs flex items-center justify-center gap-1.5 bg-[var(--dl-bg-input)] py-2.5 font-medium hover:bg-[var(--dl-bg-hover)]"
+              >
+                <Code2 className="h-[18px] w-[18px]" strokeWidth={1.5} /> React + Tailwind
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShareOpen(false); handleExportStaticSite(); }}
+                className="dl-r dl-t-xs flex items-center justify-center gap-1.5 bg-[var(--dl-accent)] py-2.5 font-medium text-[var(--dl-accent-text)]"
+              >
+                <Globe className="h-[18px] w-[18px]" strokeWidth={1.5} /> Static HTML Site
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {historyOpen && (
         <div

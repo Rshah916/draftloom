@@ -215,7 +215,7 @@ export function LeftRail({
       className="relative flex shrink-0 flex-col border-r border-[var(--dl-border)] bg-[var(--dl-bg-sidebar)]"
     >
       {/* Left Rail Tabs: Pages | Layers | Assets */}
-      <div className="flex h-9 items-center gap-0.5 border-b border-[var(--dl-border)] px-1.5">
+      <div className="flex h-[36px] shrink-0 items-center gap-0.5 border-b border-[var(--dl-border)] px-1.5">
         {(
           [
             { id: 'pages', label: 'Pages', icon: <File className="h-3.5 w-3.5" strokeWidth={1.75} /> },

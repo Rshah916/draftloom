@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --dl-bg-app: #0e1013;
+  --dl-bg-surface: #1a1d24;
+  --dl-bg-sidebar: #16191f;
+  --dl-bg-topbar: #13161b;
+  --dl-bg-hover: rgba(255, 255, 255, 0.055);
+  --dl-bg-active: rgba(91, 147, 255, 0.16);
+  --dl-bg-elevated: #232730;
+  --dl-bg-input: #1f232b;
+  --dl-bg-chip: #20242c;
+  --dl-border: rgba(255, 255, 255, 0.06);
+  --dl-border-strong: rgba(255, 255, 255, 0.14);
+  --dl-text: #eef2f6;
+  --dl-text-secondary: #c2ccd9;
+  --dl-text-muted: #8d99aa;
+  --dl-accent: #5b93ff;
+  --dl-accent-hover: #6fa2ff;
+  --dl-accent-soft: rgba(91, 147, 255, 0.16);
+  --dl-accent-text: #0f172a;
+  --dl-danger: #f87171;
+  --dl-danger-soft: rgba(248, 113, 113, 0.14);
+  --dl-success: #34d399;
+  --dl-warn: #fbbf24;
+  --dl-canvas-blank-bg: #0e1013;
+  --dl-canvas-grid-dot: rgba(255, 255, 255, 0.1);
+  --dl-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28);
+
+  --dl-radius-sm: 6px;
+  --dl-radius: 6px;
+  --dl-radius-lg: 10px;
+  --dl-radius-float: 14px;
+
+  --dl-pad-card: 12px;
+  --dl-pad-page: 24px;
+  --dl-row-h: 32px;
+  --dl-gap: 12px;
+
+  /* Strictly Inter 11 / 12 / 13 / 20px type scale */
+  --dl-text-xs: 11px;
+  --dl-text-sm: 12px;
+  --dl-text-base: 13px;
+  --dl-text-xl: 20px;
+
+  --dl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dl-dur: 150ms;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--dl-border);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--dl-text-sm);
+  font-weight: 400;
+  line-height: 1.4;
+  background-color: var(--dl-bg-app);
+  color: var(--dl-text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Smooth 150ms ease-out micro-transitions (no bouncing) */
+button,
+input,
+select,
+textarea,
+[role="button"] {
+  transition:
+    background-color var(--dl-dur) ease-out,
+    color var(--dl-dur) ease-out,
+    border-color var(--dl-dur) ease-out,
+    opacity var(--dl-dur) ease-out,
+    box-shadow var(--dl-dur) ease-out;
+}
+
+button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Inter type scale (regular & medium weights) */
+.dl-t-xs {
+  font-size: var(--dl-text-xs);
+  line-height: 1.35;
+}
+.dl-t-sm {
+  font-size: var(--dl-text-sm);
+  line-height: 1.4;
+}
+.dl-t-base {
+  font-size: var(--dl-text-base);
+  line-height: 1.35;
+}
+.dl-t-xl {
+  font-size: var(--dl-text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+/* Consistent theme-driven radii: 6px controls, 10px menus, 14px floating */
+.dl-r-sm {
+  border-radius: var(--dl-radius-sm);
+}
+.dl-r {
+  border-radius: var(--dl-radius);
+}
+.dl-r-lg {
+  border-radius: var(--dl-radius-lg);
+}
+.dl-r-float {
+  border-radius: var(--dl-radius-float);
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--dl-accent);
+  outline-offset: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--dl-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dl-text-muted);
+}
+
+.dl-drag-region {
+  -webkit-app-region: drag;
+}
+.dl-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.dl-menu-shadow {
+  box-shadow: var(--dl-shadow-menu);
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type Konva from 'konva';
-import { Loader2, PanelLeftOpen, PanelRightOpen, RotateCcw, Trash2, X } from 'lucide-react';
+import { Loader2, PanelLeft, PanelRight, RotateCcw, Trash2, X } from 'lucide-react';
 import { CanvasStage } from './CanvasStage';
 import { LeftRail } from './LeftRail';
 import { RightInspector } from './RightInspector';
@@ -66,13 +66,17 @@ export function DesignEditorScreen({
     const stage = stageRef.current;
     const vw = stage?.width() ?? 900;
     const vh = stage?.height() ?? 600;
-    const padX = 72;
-    const padY = 96;
-    const z = Math.min(2, Math.max(0.15, Math.min((vw - padX) / bounds.width, (vh - padY) / bounds.height)));
+    const padLeft = 64;
+    const padRight = 64;
+    const padTop = 76;    // Clears 32px top-left/right glass panel buttons + breakpoint header labels
+    const padBottom = 88; // Clears 48px floating glass toolbar (16px from bottom)
+    const availW = Math.max(120, vw - padLeft - padRight);
+    const availH = Math.max(120, vh - padTop - padBottom);
+    const z = Math.min(2, Math.max(0.15, Math.min(availW / bounds.width, availH / bounds.height)));
     st.setViewport(
       z,
-      (vw - bounds.width * z) / 2 - bounds.x * z,
-      (vh - bounds.height * z) / 2 - bounds.y * z + 10
+      padLeft + (availW - bounds.width * z) / 2 - bounds.x * z,
+      padTop + (availH - bounds.height * z) / 2 - bounds.y * z
     );
   }, []);
 
@@ -443,30 +447,32 @@ export function DesignEditorScreen({
             onExportNode={handleExport}
           />
 
-          {/* Reopen panel pills when collapsed */}
+          {/* 32px glass icon buttons when panels are hidden — kept clear of frame labels */}
           {!leftPanelOpen && (
             <button
               type="button"
               onClick={() => setLeftPanelOpen(true)}
-              className="dl-menu-shadow dl-r-lg dl-t-xs absolute left-3 top-3 flex items-center gap-1.5 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] px-2.5 py-1.5 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
-              title="Expand left panel"
+              className="dl-glass absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+              title="Show left panel"
+              aria-label="Show left panel"
             >
-              <PanelLeftOpen className="h-3.5 w-3.5" /> Panels
+              <PanelLeft className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
           )}
           {!rightPanelOpen && (
             <button
               type="button"
               onClick={() => setRightPanelOpen(true)}
-              className="dl-menu-shadow dl-r-lg dl-t-xs absolute right-3 top-3 flex items-center gap-1.5 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] px-2.5 py-1.5 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
-              title="Expand inspector"
+              className="dl-glass absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+              title="Show inspector"
+              aria-label="Show inspector"
             >
-              <PanelRightOpen className="h-3.5 w-3.5" /> Inspector
+              <PanelRight className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
           )}
 
-          {/* Single floating centered bottom toolbar */}
-          <div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center">
+          {/* Single floating centered glass toolbar, 16px from bottom */}
+          <div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center px-4">
             <FloatingZoomBar onFitView={handleFitView} onImportMedia={handleImportMedia} />
           </div>
         </div>

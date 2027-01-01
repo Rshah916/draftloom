@@ -20,7 +20,7 @@ import {
 import { useEditorStore } from '@/store/editorStore';
 import { useToastStore } from '@/store/toastStore';
 
-const ICON_PROPS = { className: 'h-4 w-4', strokeWidth: 1.75 };
+const ICON_PROPS = { className: 'h-[18px] w-[18px]', strokeWidth: 1.5 };
 
 export function TopEditorBar({
   fileTitle,
@@ -93,7 +93,7 @@ export function TopEditorBar({
   return (
     <>
       {/* Minimal top bar: ONLY Menu, File Name, Preview, Share */}
-      <header className="relative z-40 grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[var(--dl-border)] bg-[var(--dl-bg-sidebar)] px-2.5">
+      <header className="relative z-40 grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-[var(--dl-border)] bg-[var(--dl-bg-topbar)] px-3">
         {/* Left: Menu */}
         <div ref={menuRef} className="relative flex items-center">
           <button
@@ -107,7 +107,7 @@ export function TopEditorBar({
           </button>
 
           {menuOpen && (
-            <div className="dl-menu-shadow dl-r-lg dl-t-xs absolute left-0 top-10 z-50 w-56 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-1.5">
+            <div className="dl-glass dl-r-lg dl-t-sm absolute left-0 top-10 z-50 w-56 p-1.5">
               <MenuItem icon={<Save {...ICON_PROPS} />} label="Save now" shortcut="Ctrl+S" onClick={() => { setMenuOpen(false); onSaveNow(); }} />
               <MenuItem label="Undo" shortcut="Ctrl+Z" onClick={() => { setMenuOpen(false); undo(); }} />
               <MenuItem label="Redo" shortcut="Ctrl+Shift+Z" onClick={() => { setMenuOpen(false); redo(); }} />
@@ -181,20 +181,20 @@ export function TopEditorBar({
           <button
             type="button"
             onClick={() => setPresenting(true)}
-            className="dl-r dl-t-sm flex h-7 items-center gap-1.5 bg-[var(--dl-bg-input)] px-2.5 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+            className="dl-r dl-t-sm flex h-8 items-center gap-1.5 bg-[var(--dl-bg-input)] px-3 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
             title="Preview prototype"
           >
-            <Play {...ICON_PROPS} />
+            <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Preview</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="dl-r dl-t-sm flex h-7 items-center gap-1.5 bg-[var(--dl-accent)] px-2.5 font-medium text-[var(--dl-accent-text)] hover:bg-[var(--dl-accent-hover)]"
+            className="dl-r dl-t-sm flex h-8 items-center gap-1.5 bg-[var(--dl-accent)] px-3 font-medium text-[var(--dl-accent-text)] hover:bg-[var(--dl-accent-hover)]"
             title="Share & export"
           >
-            <Share2 {...ICON_PROPS} />
+            <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Share</span>
           </button>
         </div>

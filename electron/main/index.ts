@@ -77,7 +77,7 @@ function createWindow(): BrowserWindow {
     autoHideMenuBar: true,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     titleBarOverlay: isWin
-      ? { color: '#13161B', symbolColor: '#94A3B8', height: 40 }
+      ? { color: '#1C1C1E', symbolColor: '#98989D', height: 40 }
       : undefined,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
@@ -185,9 +185,74 @@ function createWindow(): BrowserWindow {
           })();
         `);
         await sleep(1600);
-        const editorShot = await win.webContents.capturePage();
-        fs.writeFileSync(path.join(captureDir, 'editor-dark.png'), editorShot.toPNG());
-        // Select Hero Headline in Layers so Inspector shows full selection properties
+        // Dark Editor — panels open
+        const editorDarkOpen = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'editor-dark-open.png'), editorDarkOpen.toPNG());
+        fs.writeFileSync(path.join(captureDir, 'editor-dark.png'), editorDarkOpen.toPNG());
+
+        // Dark Editor — panels hidden
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btns = Array.from(document.querySelectorAll('button'));
+            const l = btns.find(b => b.getAttribute('title') === 'Collapse left panel');
+            const r = btns.find(b => b.getAttribute('title') === 'Collapse inspector');
+            if (l) l.click();
+            if (r) r.click();
+          })();
+        `);
+        await sleep(300);
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btns = Array.from(document.querySelectorAll('button'));
+            const fit = btns.find(b => b.getAttribute('title')?.includes('fit canvas'));
+            if (fit) fit.click();
+          })();
+        `);
+        await sleep(450);
+        const editorDarkHidden = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'editor-dark-hidden.png'), editorDarkHidden.toPNG());
+
+        // Switch to Light Theme — panels hidden
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btn = document.querySelector('button[aria-label="Toggle light or dark theme"]');
+            if (btn) btn.click();
+          })();
+        `);
+        await sleep(500);
+        const editorLightHidden = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'editor-light-hidden.png'), editorLightHidden.toPNG());
+
+        // Light Editor — panels open
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btns = Array.from(document.querySelectorAll('button'));
+            const l = btns.find(b => b.getAttribute('title') === 'Show left panel');
+            const r = btns.find(b => b.getAttribute('title') === 'Show inspector');
+            if (l) l.click();
+            if (r) r.click();
+          })();
+        `);
+        await sleep(300);
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btns = Array.from(document.querySelectorAll('button'));
+            const fit = btns.find(b => b.getAttribute('title')?.includes('fit canvas'));
+            if (fit) fit.click();
+          })();
+        `);
+        await sleep(450);
+        const editorLightOpen = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(captureDir, 'editor-light-open.png'), editorLightOpen.toPNG());
+
+        // Back to Dark + select Hero Headline for inspector screenshot
+        await win.webContents.executeJavaScript(`
+          (() => {
+            const btn = document.querySelector('button[aria-label="Toggle light or dark theme"]');
+            if (btn) btn.click();
+          })();
+        `);
+        await sleep(350);
         await win.webContents.executeJavaScript(`
           (() => {
             const spans = Array.from(document.querySelectorAll('span'));

@@ -44,7 +44,7 @@ export function EditorContextMenu({
     <div
       ref={ref}
       style={{ left: clampedX, top: clampedY }}
-      className="dl-menu-shadow dl-r-lg fixed z-[110] min-w-[208px] border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-1.5"
+      className="dl-glass dl-r-lg fixed z-[110] min-w-[208px] p-1.5"
       onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((item, i) =>

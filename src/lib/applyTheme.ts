@@ -54,13 +54,19 @@ export function applyThemeToDocument(config: ThemeConfig, systemPrefersDark: boo
     '--dl-canvas-blank-bg': t.canvasBlankBg,
     '--dl-canvas-grid-dot': t.canvasGridDot,
     '--dl-shadow-menu': palette.isDark
-      ? '0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28)'
-      : '0 10px 28px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05)',
-    // Consistent radius system: 6px controls, 10px menus, 14px floating toolbar
+      ? '0 4px 16px rgba(0, 0, 0, 0.42)'
+      : '0 4px 16px rgba(0, 0, 0, 0.10)',
+    '--dl-glass-bg': palette.isDark ? 'rgba(28, 28, 30, 0.72)' : 'rgba(255, 255, 255, 0.72)',
+    '--dl-glass-border': palette.isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)',
+    '--dl-glass-shadow': palette.isDark
+      ? '0 4px 16px rgba(0, 0, 0, 0.36)'
+      : '0 4px 16px rgba(0, 0, 0, 0.10)',
+    '--dl-glass-blur': 'blur(20px) saturate(180%)',
+    // Consistent radius system: 6px controls, 10px menus, 16px floating toolbar
     '--dl-radius-sm': `${Math.max(4, r)}px`,
     '--dl-radius': `${Math.max(4, r)}px`,
     '--dl-radius-lg': `${Math.max(6, Math.round(r * 1.66))}px`,
-    '--dl-radius-float': `${Math.max(10, Math.round(r * 2.33))}px`,
+    '--dl-radius-float': '16px',
     // 4/8px spacing grid, 28–32px panel rows
     '--dl-pad-card': config.density === 'compact' ? '8px' : '12px',
     '--dl-pad-page': config.density === 'compact' ? '16px' : '24px',

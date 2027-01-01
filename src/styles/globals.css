@@ -5,36 +5,40 @@
 }
 
 :root {
-  --dl-bg-app: #0e1013;
-  --dl-bg-surface: #1a1d24;
-  --dl-bg-sidebar: #16191f;
-  --dl-bg-topbar: #13161b;
-  --dl-bg-hover: rgba(255, 255, 255, 0.055);
-  --dl-bg-active: rgba(91, 147, 255, 0.16);
-  --dl-bg-elevated: #232730;
-  --dl-bg-input: #1f232b;
-  --dl-bg-chip: #20242c;
-  --dl-border: rgba(255, 255, 255, 0.06);
-  --dl-border-strong: rgba(255, 255, 255, 0.14);
-  --dl-text: #eef2f6;
-  --dl-text-secondary: #c2ccd9;
-  --dl-text-muted: #8d99aa;
-  --dl-accent: #5b93ff;
-  --dl-accent-hover: #6fa2ff;
-  --dl-accent-soft: rgba(91, 147, 255, 0.16);
-  --dl-accent-text: #0f172a;
-  --dl-danger: #f87171;
-  --dl-danger-soft: rgba(248, 113, 113, 0.14);
-  --dl-success: #34d399;
-  --dl-warn: #fbbf24;
-  --dl-canvas-blank-bg: #0e1013;
-  --dl-canvas-grid-dot: rgba(255, 255, 255, 0.1);
-  --dl-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --dl-bg-app: #f5f5f7;
+  --dl-bg-surface: #ffffff;
+  --dl-bg-sidebar: #ffffff;
+  --dl-bg-topbar: #ffffff;
+  --dl-bg-hover: rgba(0, 0, 0, 0.045);
+  --dl-bg-active: rgba(0, 102, 204, 0.12);
+  --dl-bg-elevated: #ffffff;
+  --dl-bg-input: #f5f5f7;
+  --dl-bg-chip: #f0f0f3;
+  --dl-border: rgba(0, 0, 0, 0.08);
+  --dl-border-strong: rgba(0, 0, 0, 0.14);
+  --dl-text: #1d1d1f;
+  --dl-text-secondary: #636366;
+  --dl-text-muted: #636366;
+  --dl-accent: #0066cc;
+  --dl-accent-hover: #0055ad;
+  --dl-accent-soft: rgba(0, 102, 204, 0.12);
+  --dl-accent-text: #ffffff;
+  --dl-danger: #c62828;
+  --dl-danger-soft: rgba(198, 40, 40, 0.1);
+  --dl-success: #1b7f4b;
+  --dl-warn: #9a5b00;
+  --dl-canvas-blank-bg: #f5f5f7;
+  --dl-canvas-grid-dot: rgba(0, 0, 0, 0.1);
+  --dl-shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --dl-glass-bg: rgba(255, 255, 255, 0.72);
+  --dl-glass-border: rgba(0, 0, 0, 0.08);
+  --dl-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --dl-glass-blur: blur(20px) saturate(180%);
 
   --dl-radius-sm: 6px;
   --dl-radius: 6px;
   --dl-radius-lg: 10px;
-  --dl-radius-float: 14px;
+  --dl-radius-float: 16px;
 
   --dl-pad-card: 12px;
   --dl-pad-page: 24px;
@@ -163,4 +167,12 @@ select {
 
 .dl-menu-shadow {
   box-shadow: var(--dl-shadow-menu);
+}
+
+.dl-glass {
+  background-color: var(--dl-glass-bg);
+  backdrop-filter: var(--dl-glass-blur);
+  -webkit-backdrop-filter: var(--dl-glass-blur);
+  border: 1px solid var(--dl-glass-border);
+  box-shadow: var(--dl-glass-shadow);
 }

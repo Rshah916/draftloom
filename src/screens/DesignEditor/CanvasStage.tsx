@@ -188,9 +188,17 @@ export function CanvasStage({
   const registerThumbnailProvider = useEditorStore((s) => s.registerThumbnailProvider);
 
   const gridBase = useUiStore((s) => s.settings.gridBase) || 8;
+  const themeConfig = useUiStore((s) => s.settings.themeConfig);
+  const systemPrefersDark = useUiStore((s) => s.systemPrefersDark);
+  const isDarkTheme =
+    themeConfig.preset === 'dark' ||
+    themeConfig.preset === 'midnight' ||
+    themeConfig.preset === 'high-contrast' ||
+    (themeConfig.preset === 'system' && systemPrefersDark);
+  const canvasAccent = themeConfig.accentColor || (isDarkTheme ? '#0A84FF' : '#0066CC');
+  const frameLabelMuted = isDarkTheme ? '#AEAEB2' : '#636366';
   const activePage = pages.find((p) => p.id === activePageId) ?? null;
   const activeModeId = activePage?.tokenModeId ?? modes[0]?.id ?? 'light';
-  const pageBg = activePage?.backgroundColor ?? '#F2F4F7';
 
   // Keep container size synced
   useEffect(() => {
@@ -628,7 +636,7 @@ export function CanvasStage({
     };
 
     if (node.type === 'frame' || node.type === 'section' || node.type === 'group' || node.type === 'component' || node.type === 'instance') {
-      const labelColor = node.type === 'component' ? '#9333EA' : node.type === 'section' ? '#475569' : '#64748B';
+      const labelColor = node.type === 'component' ? '#9333EA' : frameLabelMuted;
       const children = node.childrenIds.map((cid) => nodesById[cid]).filter((c): c is DesignNode => Boolean(c));
       return (
         <Group
@@ -661,8 +669,8 @@ export function CanvasStage({
               }
               fontSize={Math.min(34, Math.max(11, 13 / Math.max(0.38, zoom)))}
               fontFamily="Inter, sans-serif"
-              fontStyle="600"
-              fill={node.breakpointRole === 'desktop' ? '#2563EB' : labelColor}
+              fontStyle="500"
+              fill={node.breakpointRole === 'desktop' ? canvasAccent : labelColor}
               listening={false}
             />
           )}
@@ -1185,7 +1193,7 @@ export function CanvasStage({
       ref={containerRef}
       onContextMenu={handleContextMenu}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: pageBg, cursor: cursorStyle }}
+      style={{ backgroundColor: 'var(--dl-bg-app)', cursor: cursorStyle }}
     >
       <Stage
         ref={stageRef}

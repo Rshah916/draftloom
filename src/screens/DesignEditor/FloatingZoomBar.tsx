@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  ChevronUp,
+  ChevronDown,
   Circle,
   Frame,
   Hand,
@@ -18,8 +18,8 @@ import {
 import { useEditorStore } from '@/store/editorStore';
 import { FRAME_PRESETS, type EditorTool } from '@/types/editor';
 
-// One icon set (Lucide), one size (16px), one stroke width (1.75)
-const IC = { className: 'h-4 w-4', strokeWidth: 1.75 };
+// One icon set (Lucide), 18px icons with 1.5 stroke weight
+const IC = { className: 'h-[18px] w-[18px]', strokeWidth: 1.5 };
 
 export function FloatingZoomBar({
   onFitView,
@@ -65,10 +65,11 @@ export function FloatingZoomBar({
   const lineIcon =
     lastLine === 'arrow' ? <ArrowRight {...IC} /> : lastLine === 'pen' ? <PenTool {...IC} /> : <Minus {...IC} />;
 
-  const btnCls = (active: boolean) =>
-    `dl-r flex h-8 w-8 items-center justify-center transition-colors ${
+  // Selected tool: soft accent tint with accent icon (never a solid block)
+  const btnCls = (active: boolean, wide = false) =>
+    `flex h-9 ${wide ? 'gap-0.5 px-2' : 'w-9'} items-center justify-center rounded-[10px] transition-colors ${
       active
-        ? 'bg-[var(--dl-accent)] text-[var(--dl-accent-text)]'
+        ? 'bg-[var(--dl-accent-soft)] text-[var(--dl-accent)]'
         : 'text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]'
     }`;
 
@@ -77,10 +78,19 @@ export function FloatingZoomBar({
     setTool(t);
   };
 
+  const handleGroupClick = (group: 'frame' | 'shape' | 'line', primaryTool: EditorTool, isActive: boolean) => {
+    if (isActive) {
+      setOpenGroup(openGroup === group ? null : group);
+    } else {
+      setOpenGroup(null);
+      setTool(primaryTool);
+    }
+  };
+
   return (
     <div
       ref={barRef}
-      className="dl-menu-shadow dl-r-float pointer-events-auto flex items-center gap-0.5 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] px-2 py-1.5"
+      className="dl-glass dl-r-float pointer-events-auto flex h-12 items-center gap-1 px-1.5"
     >
       {/* Select */}
       <button type="button" onClick={() => selectTool('select')} className={btnCls(tool === 'select')} title="Select (V)" aria-label="Select (V)">
@@ -92,22 +102,20 @@ export function FloatingZoomBar({
         <Hand {...IC} />
       </button>
 
-      {/* Frame (with preset chevron) */}
-      <div className="relative flex items-center">
-        <button type="button" onClick={() => selectTool('frame')} className={btnCls(tool === 'frame' || tool === 'section')} title="Frame (F)" aria-label="Frame (F)">
-          <Frame {...IC} />
-        </button>
+      {/* Frame (merged chevron) */}
+      <div className="relative">
         <button
           type="button"
-          onClick={() => setOpenGroup(openGroup === 'frame' ? null : 'frame')}
-          className="dl-r-sm flex h-8 w-4 items-center justify-center text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
-          title="Frame presets"
-          aria-label="Frame presets"
+          onClick={() => handleGroupClick('frame', 'frame', tool === 'frame' || tool === 'section')}
+          className={btnCls(tool === 'frame' || tool === 'section', true)}
+          title="Frame (F) — click again for presets"
+          aria-label="Frame (F)"
         >
-          <ChevronUp className="h-3 w-3" strokeWidth={1.75} />
+          <Frame {...IC} />
+          <ChevronDown className="h-2.5 w-2.5 opacity-60" strokeWidth={1.5} />
         </button>
         {openGroup === 'frame' && (
-          <div className="dl-menu-shadow dl-r-lg dl-t-xs absolute bottom-11 left-0 z-50 w-52 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-1.5">
+          <div className="dl-glass dl-r-lg dl-t-sm absolute bottom-14 left-0 z-50 w-52 p-1.5">
             {FRAME_PRESETS.slice(0, 5).map((p) => (
               <button
                 key={p.label}
@@ -126,7 +134,7 @@ export function FloatingZoomBar({
                   });
                   setTool('select');
                 }}
-                className="dl-r flex w-full items-center justify-between px-2 py-1.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+                className="dl-r flex h-8 w-full items-center justify-between px-2.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
               >
                 <span>{p.label}</span>
               </button>
@@ -135,37 +143,29 @@ export function FloatingZoomBar({
             <button
               type="button"
               onClick={() => selectTool('section')}
-              className="dl-r flex w-full items-center justify-between px-2 py-1.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+              className="dl-r flex h-8 w-full items-center justify-between px-2.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
             >
               <span>Section</span>
-              <span className="font-mono text-[10px] text-[var(--dl-text-muted)]">S</span>
+              <span className="font-mono text-[11px] text-[var(--dl-text-muted)]">S</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Shape group: Rectangle, Ellipse, Polygon, Image */}
-      <div className="relative flex items-center">
+      {/* Shape (merged chevron: Rectangle, Ellipse, Polygon, Image) */}
+      <div className="relative">
         <button
           type="button"
-          onClick={() => selectTool(lastShape)}
-          className={btnCls(isShapeActive)}
-          title={lastShape === 'rect' ? 'Rectangle (R)' : lastShape === 'ellipse' ? 'Ellipse (O)' : 'Polygon'}
+          onClick={() => handleGroupClick('shape', lastShape, isShapeActive)}
+          className={btnCls(isShapeActive, true)}
+          title="Shape (R) — click again for Rectangle, Ellipse, Polygon, Image"
           aria-label="Shape"
         >
           {shapeIcon}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenGroup(openGroup === 'shape' ? null : 'shape')}
-          className="dl-r-sm flex h-8 w-4 items-center justify-center text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
-          title="Shapes & image"
-          aria-label="Shapes menu"
-        >
-          <ChevronUp className="h-3 w-3" strokeWidth={1.75} />
+          <ChevronDown className="h-2.5 w-2.5 opacity-60" strokeWidth={1.5} />
         </button>
         {openGroup === 'shape' && (
-          <div className="dl-menu-shadow dl-r-lg dl-t-xs absolute bottom-11 left-0 z-50 w-44 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-1.5">
+          <div className="dl-glass dl-r-lg dl-t-sm absolute bottom-14 left-0 z-50 w-44 p-1.5">
             <DropItem icon={<Square {...IC} />} label="Rectangle" shortcut="R" onClick={() => { setLastShape('rect'); selectTool('rect'); }} />
             <DropItem icon={<Circle {...IC} />} label="Ellipse" shortcut="O" onClick={() => { setLastShape('ellipse'); selectTool('ellipse'); }} />
             <DropItem icon={<Hexagon {...IC} />} label="Polygon" onClick={() => { setLastShape('polygon'); selectTool('polygon'); }} />
@@ -175,28 +175,20 @@ export function FloatingZoomBar({
         )}
       </div>
 
-      {/* Line / Pen group: Line, Arrow, Pen */}
-      <div className="relative flex items-center">
+      {/* Line / Pen (merged chevron: Line, Arrow, Pen) */}
+      <div className="relative">
         <button
           type="button"
-          onClick={() => selectTool(lastLine)}
-          className={btnCls(isLineActive)}
-          title={lastLine === 'line' ? 'Line (L)' : lastLine === 'arrow' ? 'Arrow (A)' : 'Pen (P)'}
+          onClick={() => handleGroupClick('line', lastLine, isLineActive)}
+          className={btnCls(isLineActive, true)}
+          title="Line / Pen (L) — click again for Line, Arrow, Pen"
           aria-label="Line or Pen"
         >
           {lineIcon}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenGroup(openGroup === 'line' ? null : 'line')}
-          className="dl-r-sm flex h-8 w-4 items-center justify-center text-[var(--dl-text-muted)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
-          title="Line, Arrow & Pen"
-          aria-label="Line and Pen menu"
-        >
-          <ChevronUp className="h-3 w-3" strokeWidth={1.75} />
+          <ChevronDown className="h-2.5 w-2.5 opacity-60" strokeWidth={1.5} />
         </button>
         {openGroup === 'line' && (
-          <div className="dl-menu-shadow dl-r-lg dl-t-xs absolute bottom-11 left-0 z-50 w-40 border border-[var(--dl-border)] bg-[var(--dl-bg-elevated)] p-1.5">
+          <div className="dl-glass dl-r-lg dl-t-sm absolute bottom-14 left-0 z-50 w-40 p-1.5">
             <DropItem icon={<Minus {...IC} />} label="Line" shortcut="L" onClick={() => { setLastLine('line'); selectTool('line'); }} />
             <DropItem icon={<ArrowRight {...IC} />} label="Arrow" shortcut="A" onClick={() => { setLastLine('arrow'); selectTool('arrow'); }} />
             <DropItem icon={<PenTool {...IC} />} label="Pen" shortcut="P" onClick={() => { setLastLine('pen'); selectTool('pen'); }} />
@@ -214,13 +206,13 @@ export function FloatingZoomBar({
         <MessageSquare {...IC} />
       </button>
 
-      <div className="mx-1.5 h-5 w-px bg-[var(--dl-border)]" />
+      <div className="mx-1 h-5 w-px bg-[var(--dl-border)]" />
 
       {/* Zoom */}
       <button
         type="button"
         onClick={() => setViewport(zoom / 1.25, panX, panY)}
-        className="dl-r flex h-8 w-7 items-center justify-center text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
+        className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
         title="Zoom out (Ctrl+-)"
         aria-label="Zoom out"
       >
@@ -229,7 +221,7 @@ export function FloatingZoomBar({
       <button
         type="button"
         onClick={onFitView}
-        className="dl-r dl-t-xs h-8 min-w-[46px] px-1.5 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+        className="dl-t-sm h-9 min-w-[48px] rounded-[10px] px-1.5 font-medium text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
         title="Click to fit canvas (Shift+1)"
       >
         {Math.round(zoom * 100)}%
@@ -237,7 +229,7 @@ export function FloatingZoomBar({
       <button
         type="button"
         onClick={() => setViewport(zoom * 1.25, panX, panY)}
-        className="dl-r flex h-8 w-7 items-center justify-center text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
+        className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--dl-text-secondary)] hover:bg-[var(--dl-bg-hover)] hover:text-[var(--dl-text)]"
         title="Zoom in (Ctrl++)"
         aria-label="Zoom in"
       >
@@ -262,13 +254,13 @@ function DropItem({
     <button
       type="button"
       onClick={onClick}
-      className="dl-r flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
+      className="dl-r flex h-8 w-full items-center justify-between gap-2 px-2.5 text-left text-[var(--dl-text)] hover:bg-[var(--dl-bg-hover)]"
     >
       <span className="flex items-center gap-2">
         {icon}
         <span>{label}</span>
       </span>
-      {shortcut && <span className="font-mono text-[10px] text-[var(--dl-text-muted)]">{shortcut}</span>}
+      {shortcut && <span className="font-mono text-[11px] text-[var(--dl-text-muted)]">{shortcut}</span>}
     </button>
   );
 }
